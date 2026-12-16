@@ -3,6 +3,10 @@ import streamlit as st
 import pandas as pd
 import os
 
+# Project folder path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SAMPLE_CSV_PATH = os.path.join(BASE_DIR, "data", "used_cars.csv")
+
 from dotenv import load_dotenv
 from groq import Groq
 
@@ -12,6 +16,11 @@ load_dotenv()
 # Get Groq API key
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
+if not GROQ_API_KEY:
+    try:
+        GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+    except Exception:
+        GROQ_API_KEY = None
 
 # CarWise AI - Price Explanation Function
 
@@ -251,14 +260,14 @@ try:
     # Display example dataset
     st.subheader("📋 Example CSV Dataset")
 
-    sample_df = pd.read_csv("data/used_cars.csv")
+    sample_df = pd.read_csv(SAMPLE_CSV_PATH)
 
     st.write("Here is a preview of the sample used car dataset:")
     st.dataframe(sample_df.head(10), width="stretch")
 
     st.caption("Showing the first 10 rows of the sample dataset.")
     # Download sample dataset
-    with open("data/used_cars.csv", "rb") as sample_file:
+    with open(SAMPLE_CSV_PATH, "rb") as sample_file:
         sample_csv = sample_file.read()
 
     st.download_button(
